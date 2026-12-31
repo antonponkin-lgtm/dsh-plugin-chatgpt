@@ -1,9 +1,10 @@
 name: Build plugin
 on:
   push:
+    branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -19,7 +20,8 @@ jobs:
           npm ci
           npm run build
           npm pack
-      - uses: actions/upload-artifact@v4
-        with:
-          name: dsh-plugin-chatgpt
-          path: source/*.tgz
+      - name: Publish prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" source/*.tgz --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Plugin test build ${GITHUB_RUN_NUMBER}" --notes 'Unmodified upstream 0.1.26-rc.1; Harness 0.4 compatibility and Instant support not verified.'
