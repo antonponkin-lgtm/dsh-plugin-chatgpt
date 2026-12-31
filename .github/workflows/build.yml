@@ -1,0 +1,25 @@
+name: Build plugin
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch pinned upstream source
+        run: git clone https://github.com/ckanner/dsh-plugin-chatgpt.git source && git -C source checkout 74566f8cd3535290886cd2119d3ab06f93fea03e
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build and pack
+        working-directory: source
+        run: |
+          npm ci
+          npm run build
+          npm pack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dsh-plugin-chatgpt
+          path: source/*.tgz
